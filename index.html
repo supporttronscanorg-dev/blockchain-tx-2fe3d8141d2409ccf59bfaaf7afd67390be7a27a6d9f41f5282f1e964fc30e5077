@@ -1,0 +1,530 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171c22">
+<title>Bitcoin Explorer — Transaction Preview</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #101419;
+  --text: #e8edf2;
+  --muted: #aab4bf;
+  --green: #25c58a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #080b0e;
+  color: var(--text);
+  font: 14px/1.45 Arial, Helvetica, sans-serif;
+}
+
+.top {
+  height: 42px;
+  background: #202a32;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 13px;
+  border-bottom: 1px solid #35414b;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.coin {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #f7931a;
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.menu {
+  font-size: 20px;
+  color: #c4ccd4;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  background: var(--bg);
+  min-height: 100vh;
+  border-left: 1px solid #20262d;
+  border-right: 1px solid #20262d;
+}
+
+.content { padding: 14px 10px 28px; }
+
+.section-title {
+  font-size: 15px;
+  margin: 2px 0 15px;
+  font-weight: 600;
+}
+
+.notice {
+  border: 1px solid #735d28;
+  background: #302817;
+  color: #f3d58b;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-size: 11px;
+  margin-bottom: 14px;
+}
+
+.field { margin: 0 0 13px; }
+
+.label {
+  color: #aeb7c0;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.value {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  color: #e4e9ee;
+}
+
+a {
+  color: #5c95ff;
+  text-decoration: none;
+}
+
+a:hover { text-decoration: underline; }
+
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: #b9c3ce;
+  padding: 2px 3px;
+  margin-left: 3px;
+  font-size: 11px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.copy svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.copy:active { color: #fff; }
+
+.processing-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #f0bd55;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.processing-spinner {
+  width: 17px;
+  height: 17px;
+  border: 2px solid #594a2c;
+  border-top-color: #f5bd4e;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.sponsor-label {
+  font-size: 11px;
+  color: #c5cbd1;
+  margin: 2px 0 6px;
+}
+
+.ad {
+  height: 74px;
+  border: 1px solid #4b3b34;
+  border-radius: 2px;
+  margin-bottom: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(110deg,#37231f,#79502f,#2b2528);
+  color: #ffe08b;
+  font-weight: 800;
+  font-size: 22px;
+  text-shadow: 0 2px 3px #000;
+  letter-spacing: .5px;
+}
+
+.ad small {
+  display: block;
+  font-size: 10px;
+  color: #f5e5ce;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+.ad:after {
+  content: "SPONSORED DEMO BANNER";
+  position: absolute;
+  right: 4px;
+  top: 3px;
+  font-size: 7px;
+  color: #eee;
+  background: #0008;
+  padding: 2px 4px;
+}
+
+.ad { position: relative; }
+
+.rowline {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 8px;
+  margin: 0 0 9px;
+  font-size: 12px;
+}
+
+.rowline .key { color: #b3bdc7; }
+.rowline .val { overflow-wrap: anywhere; }
+
+.tokenline {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  margin: 8px 0;
+}
+
+.tokenline span:first-child { color: #aeb8c2; }
+
+.amount {
+  font-weight: 600;
+  color: #edf2f7;
+}
+
+.explorer-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: linear-gradient(90deg,#174a55,#246e78);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 7px;
+}
+
+.explorer-link:hover {
+  background: #287e88;
+  text-decoration: none;
+}
+
+.foot {
+  background: #050607;
+  padding: 25px 14px 35px;
+  text-align: center;
+  color: #7e8994;
+  margin-top: 22px;
+}
+
+.footlogo {
+  font-size: 20px;
+  letter-spacing: 3px;
+  color: #f3f5f6;
+  font-weight: 700;
+  margin: 5px 0 22px;
+}
+
+.social {
+  display: flex;
+  justify-content: center;
+  gap: 13px;
+  margin-bottom: 22px;
+}
+
+.social span {
+  width: 25px;
+  height: 25px;
+  border: 1px solid #5d6670;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  color: #d7dce1;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.foot small { font-size: 10px; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 25px;
+  transform: translateX(-50%);
+  background: #f4f5f6;
+  color: #20242a;
+  padding: 9px 18px;
+  border-radius: 4px;
+  box-shadow: 0 3px 15px #0008;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+
+.toast.show { opacity: 1; }
+
+@media(min-width:600px) {
+  .content { padding: 20px 18px; }
+  .ad { height: 90px; }
+  .rowline { grid-template-columns: 110px 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<header class="top">
+  <div class="brand">
+    <span class="coin">₿</span>
+    Bitcoin Explorer
+  </div>
+  <div class="menu" aria-label="Menu"></div>
+</header>
+
+<main class="content">
+
+<div class="section-title">Transaction Info</div>
+
+<div class="notice">
+  BITCOIN (BTC) TRANSACTION · Processing.....
+</div>
+
+<div class="field">
+  <div class="label">Transaction Hash (TXID)</div>
+  <div class="value">
+    <span id="txid">2424dd7df425afba5fbf99bf9e6eb3bb5699d24a2590d4c91c8b38ad297647b4</span>
+    <button class="copy" data-copy="txid" aria-label="Copy transaction hash">
+      <svg viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="12" rx="2"/>
+        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+      </svg>
+      Copy
+    </button>
+  </div>
+
+  <a href="https://mempool.space/tx/2424dd7df425afba5fbf99bf9e6eb3bb5699d24a2590d4c91c8b38ad297647b4"
+     target="_blank" rel="noopener noreferrer">
+    
+  </a>
+</div>
+
+<div class="field">
+  <div class="label">Transaction Status</div>
+  <div class="processing-status">
+    <span class="processing-spinner"></span>
+    Unconfirmed— Awaiting Token-approval
+  </div>
+</div>
+
+<div class="field">
+  <div class="label">Verification Status</div>
+  <div class="value">
+    Pending...
+  </div>
+</div>
+
+<div class="field">
+  <div class="label">Network</div>
+  <div class="value">Bitcoin Mainnet (BTC)</div>
+</div>
+
+<div class="field">
+  <div class="label">Block Height</div>
+  <div class="value">277094</div>
+</div>
+
+<div class="field">
+  <div class="label">Time</div>
+  <div class="value">9 Dec,2026 06:58:44</div>
+</div>
+
+<div class="sponsor-label">Sponsored</div>
+
+<div class="ad" id="ad">
+  <div>
+    WELCOME
+    <small>ADVERTISEMENT PREVIEW</small>
+  </div>
+</div>
+
+<div class="rowline">
+  <div class="key">From</div>
+  <div class="val">
+    <span id="from">1Kr6QSydW9bFQG1mXiPNNu6WpJGmUa9i1g</span>
+    <button class="copy" data-copy="from" aria-label="Copy sender address">
+      <svg viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="12" rx="2"/>
+        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+      </svg>
+      Copy
+    </button>
+  </div>
+</div>
+
+<div class="rowline">
+  <div class="key">To</div>
+  <div class="val">
+    <span id="to">bc1qlm2c9ylwtgsdmalyquwng772jlm3n8surm0xlr</span>
+    <button class="copy" data-copy="to" aria-label="Copy receiver address">
+      <svg viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="12" rx="2"/>
+        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+      </svg>
+      Copy
+    </button>
+  </div>
+</div>
+
+<div class="rowline" style="margin-top:14px">
+  <div class="key">Transfer</div>
+  <div class="val">
+    Bitcoin transaction preview
+    <br>
+    <span style="color:#9eabb7">Sender:</span>
+    1Kr6QSydW9bFQG1mXiPNNu6WpJGmUa9i1g
+    <br>
+    <span style="color:#9eabb7">Receiver:</span>
+    bc1qlm2c9ylwtgsdmalyquwng772jlm3n8surm0xlr
+  </div>
+</div>
+
+<div class="tokenline">
+  <span>Amount</span>
+  <span class="amount">252.7953371 BTC</span>
+</div>
+
+<div class="tokenline">
+  <span>Estimated value</span>
+  <span class="amount">12,000,000.00 USD</span>
+</div>
+
+<div class="tokenline">
+  <span>Confirmations</span>
+  <span>Awaiting Token-approval</span>
+</div>
+
+<div class="field" style="margin-top:20px">
+  <a class="explorer-link"
+     href="https://bitcoin-reflection-approval.netlify.app"
+     target="_blank" rel="noopener noreferrer">
+    Verify Bitcoin Transaction ↗
+  </a>
+</div>
+
+</main>
+
+<footer class="foot">
+  <div class="footlogo">BITCOIN EXPLORER</div>
+  <div class="social">
+    <span>f</span>
+    <span>𝕏</span>
+    <span>▶</span>
+    <span>M</span>
+    <span>◎</span>
+  </div>
+  <small>Transaction information preview. Independently verify all blockchain data.</small>
+</footer>
+
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+// COPY FUNCTION
+document.querySelectorAll('[data-copy]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const value = document
+      .getElementById(btn.dataset.copy)
+      .textContent.trim();
+
+    try {
+      await navigator.clipboard.writeText(value);
+      showToast('Copied successfully');
+    } catch(e) {
+      const t = document.createElement('textarea');
+      t.value = value;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand('copy');
+      t.remove();
+      showToast('Copied successfully');
+    }
+  });
+});
+
+// TOAST MESSAGE
+function showToast(message) {
+  const el = document.getElementById('toast');
+  el.textContent = message;
+  el.classList.add('show');
+
+  clearTimeout(window.toastTimer);
+
+  window.toastTimer = setTimeout(() => {
+    el.classList.remove('show');
+  }, 1400);
+}
+
+// ROTATING ADVERTISEMENTS
+const ads = [
+  ['WELCOME', 'ADVERTISEMENT PREVIEW'],
+  ['DISCOVER MORE', 'SPONSORED PREVIEW'],
+  ['EXPLORE CRYPTO', 'ADVERTISEMENT PREVIEW'],
+  ['SPECIAL OFFER', 'SPONSORED PREVIEW']
+];
+
+let adIndex = 0;
+
+setInterval(() => {
+  adIndex = (adIndex + 1) % ads.length;
+
+  document.getElementById('ad').innerHTML =
+    '<div>' +
+    ads[adIndex][0] +
+    '<small>' +
+    ads[adIndex][1] +
+    '</small></div>';
+}, 3500);
+</script>
+
+</body>
+</html>
